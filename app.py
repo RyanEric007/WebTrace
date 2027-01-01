@@ -3,22 +3,15 @@ import streamlit as st, subprocess, pandas as pd, plotly.express as px
 from PIL import Image, ImageChops
 from core import *
 st.set_page_config(page_title='WebTrace • DarkEntropy',layout='wide')
-st.markdown("""<style>
-.stApp{background:radial-gradient(ellipse at 80% 0%,#112b38 0,transparent 45%),#07121e}
-[data-testid=stSidebar]{background:#0b1622;border-right:1px solid #203b4d}
-div[data-testid=stMetric]{border:1px solid #294253;border-radius:12px;padding:15px;background:#102131}
-div[data-testid=stMetricValue]{font:600 clamp(18px,2vw,30px) Consolas,monospace;color:#71e6d1}
-h1{letter-spacing:-.05em} h2,h3,button p,[data-testid=stCaptionContainer]{font-family:Consolas,monospace!important}
-[data-testid=stCaptionContainer]{color:#92c5ff}
-</style>""",unsafe_allow_html=True)
+base=Path(__file__).resolve().parent
+st.html(base/'theme.css')
 s=st.sidebar
-s.title('>_ WebTrace')
-s.caption('DARKENTROPY   /   LAB  02')
+s.html("""<div class="brand"><span style="color:#71e6d1;font-family:monospace">&gt;_</span>WebTrace</div><div class="tiny">DarkEntropy &nbsp; / &nbsp; Forensics</div>""")
 s.subheader('Collect evidence')
 site=s.text_input('Page address',URL)
-s.caption('One normal page visit in a clean browser. Use a page you administer or have permission to review.')
-mode=s.radio('Browser motion',['Effects enabled','Reduced motion'])
-if s.button('Capture page',type='primary'):
+s.caption('Capture only pages you have permission to review.')
+mode=s.radio('Capture motion',['Effects enabled','Reduced motion'])
+if s.button('Capture page',type='primary',width='stretch',icon=':material/center_focus_strong:'):
     try: target(site)
     except ValueError as err: s.error(str(err));st.stop()
     with st.spinner('Opening a clean Chromium session…'):
@@ -32,14 +25,22 @@ with s.expander('Import evidence'):
         try: ingest(u.getvalue(),kind,site)
         except Exception as e: st.error(str(e))
         else: st.rerun()
-s.caption('Stored locally in cases/ • Keep this directory private.')
+s.divider()
+s.subheader('Workspace')
 with db() as c: records=c.execute('select * from records order by time').fetchall()
 labels={r[0]:r[2]+' · '+r[1][:19].replace('T',' ') for r in records}
-if not labels: st.info('Start with a capture or import.');st.stop()
-st.caption('WEBTRACE    /    EVIDENCE WORKSPACE    /    UTC')
-scope=st.selectbox('Collection', ['All observations']+sorted({v.split(' • ')[0] for v in labels.values() if ' • ' in v}))
+scope=s.selectbox('Collection', ['All observations']+sorted({v.split(' • ')[0] for v in labels.values() if ' • ' in v}))
+fx=s.toggle('Network background',value=True,help='Follows your device’s reduced motion setting. Independent of capture motion.')
+s.caption('Evidence stays in the local cases folder.')
+net=st.components.v2.component('webtrace_net',js=(base/'network.js').read_text())
+net(data={'enabled':fx},key='wt-background')
+st.html('<div class="kicker">WebTrace &nbsp; / &nbsp; Analysis <span class="flag"><i></i> Local storage &nbsp; · &nbsp; UTC</span></div>')
+if not labels:
+    st.title('Start an investigation')
+    st.write('Capture a page or import a saved file from the sidebar. Your first observation will become the baseline.')
+    st.stop()
 if scope!='All observations':labels={k:v for k,v in labels.items() if v.startswith(scope+' • ')}
-st.title('Evidence workspace')
+st.title('Snapshot comparison')
 l,r=st.columns(2)
 a=l.selectbox('A   /   Baseline',labels.keys(),format_func=labels.get,index=max(0,len(labels)-2))
 b=r.selectbox('B   /   Observation',labels.keys(),format_func=labels.get,index=len(labels)-1)
@@ -52,10 +53,15 @@ i,j=[read(k,'context.json') for k in (a,b)]
 diff=compare(x,y)
 def total(rows):return sum(t['bytes'] or 0 for t in rows)
 if i['method']!=j['method']: st.warning('Different sources. Nginx reports sent bytes, HAR sizes depend on the exporter and browser captures count decoded bodies. Do not equate them.')
-if 'replay' in (i['method']+j['method']).lower():st.info('Sample replay • Same downloaded page assets, simulated delivery. Timing and byte counts do not measure a live network transfer.')
-cols=st.columns(4)
-for c,name,val in zip(cols,['A · known bytes','B · known bytes','Difference','B · requests'],[f'{total(x):,}',f'{total(y):,}',f'{total(y)-total(x):+,}',len(y)]):c.metric(name,val)
-st.caption('SHA-256 verified against local index  •  Missing lengths excluded  •  Query strings removed, repeated paths paired in order')
+def stat(label,n,values,color,unit):
+    top=sorted(values,reverse=True)[:16]
+    peak=max(top or [1]) or 1
+    bars=''.join(f'<b style="height:{max(2,22*v/peak)}px;background:{color}"></b>' for k,v in enumerate(top) if v)
+    return f'<div class="stat"><div class="top">{label}</div><strong>{n}</strong><em>{unit}</em><div class="bars">{bars}</div></div>'
+cards=stat('Baseline · A',f'{total(x):,}',[v['bytes'] or 0 for v in x],'#82b7f1','Known bytes')+stat('Observation · B',f'{total(y):,}',[v['bytes'] or 0 for v in y],'#82b7f1','Known bytes')+stat('Size change',f'{total(y)-total(x):+,}',[abs(v['delta'] or 0) for v in diff],'#71e6d1','Bytes · B − A')+stat('Requests · B',len(y),[sum(r['kind']==k for r in y) for k in {r['kind'] for r in y}],'#b3a2f9','Count by type')
+st.html('<div class="stats" title="Largest 16 values per card, sorted and scaled independently">'+cards+'</div>')
+st.caption('SHA-256 verified against local index   ·   Missing sizes excluded   ·   Paths paired by occurrence without queries')
+if 'replay' in (i['method']+j['method']).lower():st.info('Sample replay  /  Simulated delivery. Sizes and timings do not measure live network traffic.')
 tabs=st.tabs(['Changes','Timeline','Visual diff','Evidence','Decode','Web-Check','Reports','Page report'])
 with tabs[7]:
     st.subheader('Page report  /  B')

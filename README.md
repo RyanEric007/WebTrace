@@ -1,4 +1,6 @@
-# WebTrace
+# WebTrace 2.0 · DarkEntropy edition
+
+The layout draws on the [Linear design guide](https://getdesign.md/linear.app/design-md) from [Awesome Design MD](https://github.com/voltagent/awesome-design-md). The animated background adapts the DarkEntropy network effect. Toggle Network background under Workspace or use system reduced motion. Capture motion is independent. The bars show the 16 largest values per card, scaled independently.
 
 I built WebTrace to answer a question about my [portfolio](https://darkentropy.org/). How much did switching to an animated portrait change what the browser loaded?
 
