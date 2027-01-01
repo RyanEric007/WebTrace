@@ -1,0 +1,11 @@
+[theme]
+base="dark"
+primaryColor="#71e6d1"
+backgroundColor="#07121e"
+secondaryBackgroundColor="#132535"
+textColor="#edfafb"
+[server]
+address="127.0.0.1"
+fileWatcherType="none"
+[browser]
+gatherUsageStats=false

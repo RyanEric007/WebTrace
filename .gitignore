@@ -1,0 +1,10 @@
+cases/
+.venv/
+__pycache__/
+*.har
+*.log
+
+.env
+.env.*
+*.sqlite*
+.streamlit/secrets.toml

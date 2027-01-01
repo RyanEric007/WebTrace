@@ -1,0 +1,11 @@
+[project]
+name = "webtrace"
+version = "2.0.0"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+ "streamlit>=1.45,<2",
+ "playwright>=1.51,<2",
+ "plotly>=6,<8",
+ "pandas>=2,<4",
+ "pillow>=11,<14",
+]
