@@ -10,9 +10,7 @@
   </head>
   <body>
     <aside>
-      <header>
-        <img src="icon.svg" width="38" alt="" />WebTrace <small>3.1</small>
-      </header>
+      <header><img src="icon.svg" width="38" alt="" />WebTrace</header>
       <label>INVESTIGATION</label
       ><select id="space" aria-label="Investigation"></select
       ><button id="new">＋ New investigation</button>
@@ -22,6 +20,7 @@
       ><input type="file" hidden webkitdirectory id="folder" />
       <label>WORKSPACE</label>
       <nav id="nav"></nav>
+      <button id="help">? &nbsp; Help &amp; Documentation</button>
       <div id="bottom">
         <div class="line">
           <span>Network FX</span
@@ -40,7 +39,11 @@
     </aside>
     <main>
       <div class="line crumb">
-        <span>DARKENTROPY &nbsp; / &nbsp; WEBTRACE</span
+        <span
+          ><button id="side" aria-label="Toggle sidebar" title="Toggle sidebar">
+            ☰
+          </button>
+          DARKENTROPY &nbsp; / &nbsp; WEBTRACE</span
         ><span id="service" class="mint">● &nbsp; LOCAL WORKSPACE</span>
       </div>
       <div class="line">
@@ -79,6 +82,8 @@
       <section id="view"></section>
       <footer id="foot"></footer>
     </main>
+    <dialog id="modal" aria-labelledby="dialogTitle"></dialog>
+    <div id="tip" role="tooltip" hidden></div>
     <script type="module" src="app.js"></script>
   </body>
 </html>

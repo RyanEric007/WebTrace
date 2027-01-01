@@ -107,15 +107,15 @@ async function run({ files, verify, folder }) {
       };
     }
     if (!byName.has("manifest.json") || files.length !== byName.size)
-      throw Error("Choose one WebTrace 2 case folder.");
+      throw Error("Choose one legacy WebTrace case folder.");
     manifest = JSON.parse(await byName.get("manifest.json").text());
     if (!manifest.artifacts?.["requests.json"])
-      throw Error("Missing v2 request list");
+      throw Error("Missing legacy request list");
     for (const name of Object.keys(manifest.artifacts))
       if (!byName.has(name)) throw Error("Missing " + name);
     for (const entry of Object.values(manifest.artifacts))
       if (!/^[a-f0-9]{64}$/.test(entry?.sha256))
-        throw Error("Missing v2 checksum");
+        throw Error("Missing legacy checksum");
     files = files.filter(
       (f) =>
         Object.hasOwn(manifest.artifacts, f.name) || f.name === "manifest.json",

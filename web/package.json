@@ -1,6 +1,6 @@
 {
   "name": "webtrace-browser",
-  "version": "3.1.0",
+  "version": "1.0.0",
   "scripts": {
     "test": "node --test test.mjs",
     "build": "node build.mjs",

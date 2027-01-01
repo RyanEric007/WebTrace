@@ -1,45 +1,91 @@
-# WebTrace 3.1
+# WebTrace
 
-Capture a public webpage, compare screenshots and requests, verify saved files with SHA-256, and query the evidence locally with DuckDB-WASM. One launcher starts the dashboard and Playwright capture service.
+![Version 1.0.0](https://img.shields.io/badge/version-1.0.0-71e6d1) ![Node.js 22+](https://img.shields.io/badge/Node.js-22%2B-285443) ![DuckDB WASM](https://img.shields.io/badge/DuckDB-WASM-f4d75a) ![Playwright](https://img.shields.io/badge/capture-Playwright-92c5ff)
 
-## Quick start
+I built WebTrace to answer a question about [DarkEntropy](https://darkentropy.org/). How much did switching to an animated portrait add to a page load? In a controlled replay, one extra request accounted for 1,927,312 decoded bytes.
 
-1. Install Node.js 22 or newer and Chrome or Edge. Clone this repository or download and extract the source ZIP.
-2. Open the **web** folder. On Windows, double-click [Start.cmd](web/Start.cmd). On macOS, double-click [Start.command](web/Start.command). If the executable bit was lost, run `bash web/Start.command` from the repository root.
-3. The first launch installs dependencies and builds the app. Keep the terminal open and visit [WebTrace on localhost](http://127.0.0.1:8730/).
-4. When **Capture ready** appears, enter a page you have permission to review and press **Capture page**. Repeat to compare the two visits, or use **Load sample pair** for a synthetic example.
+WebTrace compares two page visits side by side. See which resources changed, compare screenshots, verify saved files and run SQL against requests in your browser.
 
-The browser stores evidence in the current profile. Back up your cases before clearing site data. Live capture requires the local service. Imports and SQL work offline once the app has cached its files.
+![DarkEntropy-themed WebTrace dashboard ready to capture a page or import evidence](docs/overview.webp)
 
-[Setup, privacy and capture limits](web/README.md) · [Browser source](web/)
+[Setup and privacy](web/README.md) · [Animated walkthrough](docs/tour.gif) · [Source](web/)
 
-The launchers at the repository root still start the legacy Streamlit dashboard. To bring an existing case into 3.1, use **Open case folder** and select a single case directory.
+## Start WebTrace
 
-## WebTrace 2.0 · DarkEntropy edition
+Install [Node.js 22 or newer](https://nodejs.org/) and Chrome or Edge. Clone the repository or [download and extract the source](https://github.com/RyanEric007/WebTrace/archive/refs/heads/main.zip). Open the **web** directory.
 
-The layout draws on the [Linear design guide](https://getdesign.md/linear.app/design-md) from [Awesome Design MD](https://github.com/voltagent/awesome-design-md). The animated background adapts the DarkEntropy network effect. Toggle Network background under Workspace or use system reduced motion. Capture motion is independent. The bars show the 16 largest values per card, scaled independently.
+| Platform | Launcher |
+| --- | --- |
+| Windows | Double-click [Start.cmd](web/Start.cmd). |
+| macOS | Double-click [Start.command](web/Start.command). If extraction dropped executable permissions, run `bash Start.command` in Terminal from the web directory. |
+| Linux | Run `npm ci && npm run build && npm start` in the web directory. |
 
-I built WebTrace to answer a question about my [portfolio](https://darkentropy.org/). How much did switching to an animated portrait change what the browser loaded?
+The first launch downloads dependencies and builds the app. Keep the terminal open and visit [127.0.0.1:8730](http://127.0.0.1:8730/). Press **?** for help on the current screen or **Ctrl+K** / **⌘K** to jump between views.
 
-In a controlled replay, enabling effects added one request and 1,927,312 decoded bytes. WebTrace lets you repeat that comparison on pages you manage, inspect individual responses and verify saved artifacts with SHA-256.
+## Try a comparison
 
-## Quick start
+1. In an empty investigation, choose **Load sample pair**. The sample models a portrait change with synthetic requests.
+2. Open **Changes**. The new WebP appears in B. Check its byte count against the total difference.
+3. Open **SQL workbench** and run the example query to compare requests by file type.
+4. For a real comparison, create a new investigation, enter an authorized page address and capture it twice. Switch the second visit to **Reduced motion** to test how the page responds. Use **Visual diff** to compare screenshots.
 
-Install [uv](https://docs.astral.sh/uv/) and clone this repository. On Windows, run `Start.cmd` from the project folder. On macOS or Linux, use the commands under Developer notes.
+<details>
+<summary>Watch the sample investigation</summary>
 
-For a first comparison, capture the same page with **Reduced motion** and then **Effects enabled**. Select those observations as A and B. Check **Changes** for new requests and **Visual diff** for changes in the rendered page.
+![Loading sample data, comparing resources and running the SQL example](docs/tour.gif)
 
-## Upgrade on Windows
-Stop the previous Streamlit process with Ctrl+C. Copy your existing WebTrace folder to a private backup location. Extract the contents of WebTrace-2.zip directly into the existing project directory beside the cases folder, replacing application files. The archive intentionally contains no cases, database or virtual environment. Run Start.cmd with uv installed. Open http://127.0.0.1:8501 if needed. The first run needs internet access for packages and Playwright Chromium. No separate pip installation is needed. For a new install extract into an empty folder, then capture or import your first case.
+</details>
 
-## Work through a case
-1. Enter a public page URL without credentials, query or fragment. Use an authorized page. Capture opens a fresh Chromium profile and waits 3.5 seconds after load. This visits one page and its normal dependencies and can cause ordinary third-party requests and server logs. It does not follow links across a site. Keep this app bound to localhost. Never enter untrusted internal or privileged URLs.
-2. Alternatively import saved UTF-8 HTML, a sanitized HAR or a single-host English combined Nginx access log. Set the page address before importing HTML or a log to identify its source. HAR grouping uses the first request host. Prior DarkEntropy cases retain their original labels. A new collection starts with one record, so select the same observation twice for single-page analysis. Use All observations to compare domains.
-3. Open Page report to see original and rendered metadata, headings, alt attribute counts, requests, sizes and errors. Saved HTML has no HTTP status. Changes pairs repeated paths in observed order after dropping queries. A missing path does not prove deletion. Comparisons of browser body bytes, HAR content sizes and Nginx sent bytes have different meanings. Replays are simulated deliveries.
-4. Decode lets you pick any stored artifact from B. Saved page source, DOM and same-host bodies are included in browser cases. HAR and log imports retain derived rows and an input hash, not private original bodies. Candidate suggestions inspect up to 100,000 text characters, limited to 60 printable matches. Hex, Base64, HTML and URL decoding are local. False positives are possible. Reuse an output as input for another layer. No code is executed by the decoder. Downloaded data is untrusted.
-5. CyberChef opens a recipe without evidence in the URL. Drop a downloaded copy into the Input pane and paste a SHA-256 result back for comparison. Use an offline copy for private data.
-6. Web-Check accepts one saved JSON report for inspection or two to compare normalized top-level sections. It also works with a separately running, self-hosted Web-Check instance exposing the social-tags endpoint on 127.0.0.1 (port 3000 by default). Confirm the displayed page address and press Fetch social preview metadata. This is a new request by Web-Check, independent of B. Only social tags are requested, not a complete scan. Save JSON before closing. Neither external product is bundled.
-7. Reports exports Markdown, JSON and CSV. Review all paths before sharing. Store cases outside public directories. Raw HTML, screenshots, paths, metadata, and scripts can contain private content. The local SQLite index and manifests detect accidental changes, not independent proof of custody. Keep independent copies of hashes, original inputs, timestamps and notes. Do not open captured HTML as trusted content.
+### What is a HAR?
 
-## Developer notes
-Run uv sync --locked, uv run --locked playwright install chromium --only-shell and uv run --locked streamlit run app.py from the project directory. Run uv run --locked python tests.py --browser for local smoke tests. The Web-Check test uses a local mock. Command-line capture uses uv run --locked python core.py --url https://example.org/ with optional --reduced. The default remains DarkEntropy. No schedules are installed.
+An **HTTP Archive** records what the browser requested, how long each request took and what came back. In Chrome or Edge, open DevTools → Network, reload the page, then export a sanitized HAR. Choose **Import evidence** in WebTrace. Even sanitized archives can contain private URLs and response bodies.
+
+## Which edition should I use?
+
+| Capability | Web · recommended | Legacy Streamlit |
+| --- | --- | --- |
+| Launchers | Inside web | Repository root |
+| Runtime | Node.js and a browser | Python and uv |
+| Page capture | Local Playwright service | Python Playwright |
+| Storage | IndexedDB and OPFS | SQLite and case folders |
+| Analysis | Offline SQL, comparisons and notes | Original Python dashboard |
+| Transfer | Open case folder | Select its cases/ID directory in the web app |
+
+## How it works
+
+```mermaid
+flowchart TD
+  A[Page capture] --> B[Local Playwright service]
+  B --> C[Import worker]
+  D[User-selected files] --> C
+  C --> E[OPFS originals]
+  C --> F[IndexedDB observations]
+  F --> G[DuckDB and comparisons]
+  E --> H[Integrity verification]
+  G --> I[Reports]
+```
+
+## Privacy and recovery
+
+Capture only pages you have permission to review. Live visits contact the site and its dependencies. The GET-only relay has limits, so some pages may be incomplete. Keep the service on localhost. The browser stores originals under their SHA-256 digests. Matching hashes establish file consistency, not authorship.
+
+- **Storage → Export all evidence** creates an unencrypted ZIP. Review it before sharing. Export large cases individually under **Evidence**.
+- **Storage** previews deletions and keeps files referenced by other observations. Reset requires typing RESET. Back up before deleting cases or clearing site data.
+- **Reports** saves notes per investigation. Export Markdown for Obsidian or download CSV and JSON comparisons.
+
+## Troubleshooting
+
+| Symptom | What to check |
+| --- | --- |
+| Capture unavailable | Keep the local launcher running and check Chrome or Edge is installed. |
+| Missing observations | Use the original browser profile and the same localhost URL. |
+| Older interface after an update | Close all WebTrace windows and reopen after the offline cache updates. Keep site data intact. |
+| Site requires sign-in | Import a sanitized browser export instead. |
+
+## v1.0.0
+
+First unified release. Includes searchable help, a guided tour, contextual tips, keyboard navigation, copy controls, investigation notes and storage management. Earlier development builds used different numbering. Existing browser storage keys are preserved.
+
+Next priorities are larger streaming imports and more automated browser tests. Run `npm test` from the web directory for parser and capture guard checks.
+
+Built by [Ryan Johanides](https://github.com/RyanEric007). The interface draws on [Linear's design guide](https://getdesign.md/linear.app/design-md) and the network background from DarkEntropy. WebTrace uses [DuckDB-WASM](https://duckdb.org/), [Apache Arrow](https://arrow.apache.org/) and [Playwright](https://playwright.dev/).

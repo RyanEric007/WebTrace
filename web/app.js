@@ -1,3 +1,4 @@
+import { guide, hint, modal } from "./guide.js";
 import network from "./network.js";
 import { compare } from "./logic.js";
 import Papa from "papaparse";
@@ -118,7 +119,7 @@ async function monitor() {
   $("usage").value = usage / quota;
   $("local").textContent = size(usage) + " / " + size(quota);
 }
-async function ingest(files, folder = false) {
+async function ingest(files, folder = false, demoData = false) {
   if (busy || !files.length) return;
   busy = true;
   const group = space;
@@ -132,6 +133,7 @@ async function ingest(files, folder = false) {
           const tr = db.transaction(["cases", "rows"], "readwrite");
           tr.objectStore("cases").add({
             ...meta,
+            demo: demoData,
             space: group,
             count: rows.length,
           });
@@ -195,10 +197,14 @@ $("sample").onclick = guarded(async () => {
     );
   space = "Demo • synthetic data";
   page = 0;
-  await ingest([
-    demo("Reduced motion", common),
-    demo("Effects enabled", [...common, ["portrait-slow.webp", 1927312]]),
-  ]);
+  await ingest(
+    [
+      demo("Reduced motion", common),
+      demo("Effects enabled", [...common, ["portrait-slow.webp", 1927312]]),
+    ],
+    false,
+    true,
+  );
 });
 $("fx").checked = localStorage.fx !== "off";
 function setFX() {
@@ -239,14 +245,33 @@ function table(rows, limit = 150) {
   const keys = Object.keys(rows[0]);
   return (
     '<div class="scroll"><table><thead><tr>' +
-    keys.map((k) => "<th>" + esc(k) + "</th>").join("") +
+    keys
+      .map((k) => "<th>" + esc(k) + (k === "sha256" ? hint(k) : "") + "</th>")
+      .join("") +
     "</tr></thead><tbody>" +
     rows
       .slice(0, limit)
       .map(
         (r) =>
           "<tr>" +
-          keys.map((k) => "<td>" + esc(r[k]) + "</td>").join("") +
+          keys
+            .map(
+              (k) =>
+                "<td>" +
+                (k === "sha256" && /^[a-f0-9]{64}$/.test(r[k])
+                  ? "<span>" +
+                    esc(r[k]) +
+                    '</span><button class="copybtn">Copy</button>'
+                  : k === "state"
+                    ? '<span class="' +
+                      (["Added", "Same"].includes(r[k]) ? "mint" : "signal") +
+                      '">' +
+                      esc(r[k]) +
+                      "</span>"
+                    : esc(r[k])) +
+                "</td>",
+            )
+            .join("") +
           "</tr>",
       )
       .join("") +
@@ -262,6 +287,7 @@ function card(title, value, values) {
   return (
     '<div class="metric">' +
     title +
+    hint(title) +
     "<strong>" +
     value +
     '</strong><div class="chart" title="Largest values, scaled per card">' +
@@ -308,7 +334,7 @@ async function draw() {
   if (empty) {
     view.innerHTML = panel(
       "Capture or import a page",
-      "<p>Enter a website above and select Capture page. Repeat to compare visits. Or import a HAR, CSV, Nginx .log, JSON report, saved HTML or image. Select an existing WebTrace 2 case folder to keep its associated files together.</p><p>Use the sample pair to explore a simulated portrait change. Originals stay in this browser. Export a backup before clearing site data.</p>" +
+      "<p>Enter a website above and select Capture page. Repeat to compare visits. Or import a HAR, CSV, Nginx .log, JSON report, saved HTML or image. Select an existing legacy WebTrace case folder to keep its associated files together.</p><p>Use the sample pair to explore a simulated portrait change. Originals stay in this browser. Export a backup before clearing site data.</p>" +
         btn("first", "Choose files"),
     );
     $("first").onclick = $("add").onclick;
@@ -428,7 +454,7 @@ async function draw() {
     if (pics.includes(undefined)) {
       view.innerHTML = panel(
         "Compare screenshots",
-        "Import two image files or select two WebTrace 2 cases with viewport screenshots.",
+        "Import two image files or select two legacy WebTrace cases with viewport screenshots.",
       );
       return;
     }
@@ -501,6 +527,7 @@ function workbench(gen) {
     "DuckDB · requests",
     '<p>Columns: snapshot, resource, kind, status, bytes, ms, utc, sha256. Run trusted read-only queries on A and B.</p><textarea id="editor" rows="5" aria-label="SQL query"></textarea><div class="actions"><button id="run" class="primary">Run SQL</button>' +
       btn("cancel", "Stop engine") +
+      '<button id="copySql" class="copybtn">Copy SQL</button>' +
       btn("save", "Save CSV") +
       '</div><div id="results"></div>',
   );
@@ -566,6 +593,7 @@ function exportsView(diff) {
       btn("csv", "CSV") +
       "</div>",
   );
+  addNotes();
   $("csv").onclick = () => csv("changes.csv", diff);
   $("json").onclick = () =>
     save("comparison.json", json({ baseline: a.id, observation: b.id, diff }));
@@ -573,6 +601,8 @@ function exportsView(diff) {
     save(
       "WebTrace.md",
       "# WebTrace comparison\n\n" +
+        ($("notes").value || "") +
+        "\n\n" +
         [a, b]
           .map(
             (x, i) =>
@@ -715,6 +745,7 @@ async function storage() {
       heap +
       "</p>",
   );
+  await management();
   $("persist").onclick = guarded(async () => {
     await navigator.storage.persist();
     storage();
@@ -816,3 +847,203 @@ window.addEventListener("focus", () => {
   if (!$("address").disabled) connection();
 });
 connection();
+
+function notesKey(name = space) {
+  return "wtNotes:" + name;
+}
+function addNotes() {
+  const key = notesKey();
+  view.insertAdjacentHTML(
+    "beforeend",
+    panel(
+      "Investigation notes",
+      '<textarea rows="5" id="notes" aria-label="Investigation notes" placeholder="Record what changed, supporting evidence and open questions."></textarea><p>Saved locally as you type. Included in Markdown exports.</p>' +
+        btn("saveNotes", "Download notes"),
+    ),
+  );
+  $("notes").value = localStorage.getItem(key) || "";
+  $("notes").oninput = guarded(() =>
+    localStorage.setItem(key, $("notes").value),
+  );
+  $("saveNotes").onclick = () => save("Investigation.md", $("notes").value);
+}
+async function management() {
+  const list = all.filter((x) => x.space === space);
+  view.insertAdjacentHTML(
+    "beforeend",
+    panel(
+      "Manage data",
+      "<p>Current investigation · " +
+        esc(space) +
+        '</p><select id="removeCase" aria-label="Observation to delete"></select><div class="actions">' +
+        btn("one", "Delete observation") +
+        btn("group", "Delete investigation") +
+        '</div><p>Across all investigations in this browser</p><div class="actions">' +
+        btn("backup", "Export all evidence") +
+        btn("samples", "Clear demo data") +
+        btn("clean", "Remove unused files") +
+        '<button class="danger" id="reset">Factory reset</button></div>',
+    ),
+  );
+  $("removeCase").replaceChildren(
+    ...list.map((x) => new Option(x.name + " · " + x.created, x.id)),
+  );
+  $("one").disabled = !list.length;
+  $("backup").onclick = guarded(async () => {
+    const parts = Object.create(null);
+    let bytes = 0;
+    for (const item of all) {
+      const itemData = await load(item.id);
+      const folder = item.id + "/";
+      parts[folder + "webtrace.json"] = strToU8(json(itemData));
+      for (const [n, f] of item.refs.entries()) {
+        bytes += f.size;
+        if (bytes > 96 * 1024 ** 2)
+          throw Error(
+            "Over 96 MiB. Back up each observation separately under Evidence.",
+          );
+        parts[
+          folder + "files/" + n + "-" + f.name.replace(/[^a-zA-Z0-9._-]/g, "_")
+        ] = new Uint8Array(await (await original(f)).arrayBuffer());
+      }
+    }
+    parts["notes.json"] = strToU8(
+      json(
+        Object.fromEntries(
+          Object.keys(localStorage)
+            .filter((k) => k.startsWith("wtNotes:"))
+            .map((k) => [k.slice(8), localStorage[k]]),
+        ),
+      ),
+    );
+    save("WebTrace-backup.zip", zipSync(parts, { level: 0 }));
+  });
+  for (const mode of ["one", "group", "samples", "clean", "reset"])
+    $(mode).onclick = guarded(async () => {
+      if (busy || $("address").disabled)
+        throw Error("Wait for capture or import to finish.");
+      const name = space,
+        id = $("removeCase").value;
+      const records = await tx("readonly", (s) => s.getAll());
+      const targets = records.filter(
+        (x) =>
+          mode === "reset" ||
+          (mode === "group" && x.space === name) ||
+          (mode === "one" && x.id === id) ||
+          (mode === "samples" && x.demo === true),
+      );
+      const ids = new Set(targets.map((x) => x.id));
+      const keep = new Set(
+        records
+          .filter((x) => !ids.has(x.id))
+          .flatMap((x) => x.refs.map((f) => f.sha256)),
+      );
+      const candidates = new Set(
+        targets.flatMap((x) => x.refs.map((f) => f.sha256)),
+      );
+      const dir = await (
+        await navigator.storage.getDirectory()
+      ).getDirectoryHandle("webtrace", { create: true });
+      let bytes = 0;
+      const remove = [];
+      for await (const [k, f] of dir.entries()) {
+        if (
+          /^[a-f0-9]{64}$/.test(k) &&
+          !keep.has(k) &&
+          (mode === "reset" || mode === "clean" || candidates.has(k))
+        ) {
+          bytes += (await f.getFile()).size;
+          remove.push(k);
+        }
+      }
+      const what =
+        mode === "one"
+          ? targets[0]?.name + " · " + id
+          : mode === "group"
+            ? name + " and its notes"
+            : mode === "reset"
+              ? "All WebTrace cases, notes and preferences. The offline application remains installed."
+              : mode === "samples"
+                ? "Only observations marked as demo data by this release."
+                : "Unreferenced originals only.";
+      const m = modal(
+        $(mode).textContent + "?",
+        "<p>" +
+          esc(what) +
+          "</p><p>" +
+          targets.length +
+          (targets.length === 1 ? " observation · " : " observations · ") +
+          remove.length +
+          " files · " +
+          fmt(bytes) +
+          " original bytes to remove. Actual disk space recovered may differ.</p><p>This cannot be undone. Export a backup first.</p>" +
+          (mode === "reset"
+            ? '<label for="word">TYPE RESET TO CONFIRM</label><input id="word" autocomplete="off">'
+            : "") +
+          '<div class="actions">' +
+          btn("cancelDelete", "Cancel") +
+          '<button class="danger" id="confirmDelete">Confirm deletion</button></div>',
+      );
+      $("cancelDelete").onclick = () => m.close();
+      if (mode === "reset") {
+        $("confirmDelete").disabled = true;
+        $("word").oninput = () => {
+          $("confirmDelete").disabled = $("word").value !== "RESET";
+        };
+      }
+      $("confirmDelete").onclick = guarded(async () => {
+        m.close();
+        await navigator.locks.request("webtrace-write", async () => {
+          const fresh = await tx("readonly", (s) => s.getAll());
+          if (fresh.map((x) => x.id).join() !== records.map((x) => x.id).join())
+            throw Error(
+              "Data changed in another window. Review the selection again.",
+            );
+          await new Promise((ok, fail) => {
+            const t = db.transaction(["cases", "rows"], "readwrite");
+            for (const key of ids) {
+              t.objectStore("cases").delete(key);
+              t.objectStore("rows").delete(key);
+            }
+            t.oncomplete = ok;
+            t.onabort = () => fail(t.error);
+          });
+          if (mode === "group") localStorage.removeItem(notesKey(name));
+          if (mode === "reset") {
+            for (const k of Object.keys(localStorage))
+              if (
+                k.startsWith("wtNotes:") ||
+                ["wtTour", "wtSide", "fx", "activeSpace"].includes(k)
+              )
+                localStorage.removeItem(k);
+          }
+          for (const k of remove) await dir.removeEntry(k);
+        });
+        if (mode === "reset") {
+          location.reload();
+          return;
+        }
+        if (mode === "group") space = "First investigation";
+        a = b = null;
+        await refresh();
+        msg("Data updated.");
+      });
+    });
+}
+guide(
+  pages,
+  () => page,
+  (i) => $("nav").children[i].click(),
+);
+document.addEventListener(
+  "click",
+  guarded(async (e) => {
+    if (!e.target.matches(".copybtn")) return;
+    await navigator.clipboard.writeText(
+      e.target.id === "copySql"
+        ? $("editor").value
+        : e.target.parentNode.firstChild.textContent,
+    );
+    msg("Copied to clipboard.");
+  }),
+);

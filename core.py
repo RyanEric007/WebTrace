@@ -23,7 +23,7 @@ def save(label,info,rows,files):
     files['requests.json']=dump(rows).encode()
     files['context.json']=dump(info).encode()
     for name,data in files.items(): (d/name).write_bytes(data)
-    meta=dict(id=key,label=label,sealed=now(),tool='WebTrace 2.0',python=platform.python_version(),
+    meta=dict(id=key,label=label,sealed=now(),tool='WebTrace 1.0.0 (Streamlit)',python=platform.python_version(),
         artifacts={k:dict(bytes=len(v),sha256=sha(v)) for k,v in files.items()})
     raw=dump(meta).encode()
     (d/'manifest.json').write_bytes(raw)
