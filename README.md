@@ -84,7 +84,19 @@ Capture only pages you have permission to review. Live visits contact the site a
 
 ## v1.0.0
 
-First unified release. Includes searchable help, a guided tour, contextual tips, keyboard navigation, copy controls, investigation notes and storage management. Earlier development builds used different numbering. Existing browser storage keys are preserved.
+First unified release. Includes searchable help, a guided tour, contextual tips, keyboard navigation, copy controls, investigation notes and storage management. Existing browser storage keys are preserved.
+
+### How to read the commit history
+
+The early commit subjects used prototype numbers. The first unified release starts at **v1.0.0**. These milestones run from oldest to newest.
+
+| Stage | Change |
+| --- | --- |
+| [Streamlit prototype · 2.0](https://github.com/RyanEric007/WebTrace/commit/700e0fb6816105cca51fc3646521ee688daf7220) | Added the capture dashboard and comparison tools. |
+| [DarkEntropy theme](https://github.com/RyanEric007/WebTrace/commit/28d900f79a0215d8281dfddedfec21ca00e8fa98) | Added the interactive network background and comparison charts. |
+| [Browser prototype · 3](https://github.com/RyanEric007/WebTrace/commit/721d8735d6556a89b21420975841aa1aa96f7b92) | Moved analysis into the browser with offline storage and DuckDB SQL. |
+| [Integrated capture · 3.1](https://github.com/RyanEric007/WebTrace/commit/837f936971492782594a89b858bf8fbd67ba4c1e) | Connected Playwright to the browser dashboard and imported each capture automatically. |
+| [Unified release · v1.0.0](https://github.com/RyanEric007/WebTrace/commit/cb5d28c7a32f2e7d7e3ba1ee892094d23b179183) | Added contextual help, investigation notes and storage controls. |
 
 Next priorities are larger streaming imports and more automated browser tests. Run `npm test` from the web directory for parser and capture guard checks.
 
