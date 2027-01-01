@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>WebTrace • DarkEntropy</title>
+    <link rel="manifest" href="app.webmanifest" />
+    <link rel="icon" href="icon.svg" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <aside>
+      <header>
+        <img src="icon.svg" width="38" alt="" />WebTrace <small>3.0</small>
+      </header>
+      <label>INVESTIGATION</label
+      ><select id="space" aria-label="Investigation"></select
+      ><button id="new">＋ New investigation</button>
+      <button id="add" class="primary">↑ &nbsp; Import evidence</button
+      ><input type="file" hidden multiple id="file" />
+      <button id="v2">Open case folder</button
+      ><input type="file" hidden webkitdirectory id="folder" />
+      <label>WORKSPACE</label>
+      <nav id="nav"></nav>
+      <div id="bottom">
+        <div class="line">
+          <span>Network FX</span
+          ><input
+            type="checkbox"
+            role="switch"
+            aria-label="Network FX"
+            id="fx"
+            checked
+          />
+        </div>
+        <div id="local">Checking storage</div>
+        <progress id="usage" max="1"></progress>
+        <div id="offline">Preparing offline cache</div>
+      </div>
+    </aside>
+    <main>
+      <div class="line crumb">
+        <span>DARKENTROPY &nbsp; / &nbsp; WEBTRACE</span
+        ><span class="mint">● &nbsp; LOCAL WORKSPACE</span>
+      </div>
+      <div class="line">
+        <h1 id="title">Overview</h1>
+        <button id="sample">Load sample pair</button>
+      </div>
+      <div id="msg" role="status"></div>
+      <div class="pair">
+        <div>
+          <label for="a">A &nbsp; / &nbsp; BASELINE</label
+          ><select id="a"></select>
+        </div>
+        <div>
+          <label for="b">B &nbsp; / &nbsp; OBSERVATION</label
+          ><select id="b"></select>
+        </div>
+      </div>
+      <section id="view"></section>
+      <footer id="foot"></footer>
+    </main>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>

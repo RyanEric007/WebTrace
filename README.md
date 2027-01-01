@@ -1,4 +1,21 @@
-# WebTrace 2.0 · DarkEntropy edition
+# WebTrace 3.0
+
+Compare browser observations locally. Import a HAR, CSV, Nginx access log or WebTrace case, compare screenshots, verify original files with SHA-256 and query request data in DuckDB-WASM.
+
+## Choose an edition
+
+| Edition | Windows | macOS | Use it for |
+| --- | --- | --- | --- |
+| [Browser 3.0](web/) | [web/Start.cmd](web/Start.cmd) | [web/Start.command](web/Start.command) | Local evidence analysis and offline SQL with Node.js 22+ for static hosting |
+| Streamlit 2.0 | [Start.cmd](Start.cmd) | [Start.command](Start.command) | Live Playwright captures and the original dashboard with uv |
+
+Clone the project before running either launcher. For the browser edition, open the web folder and double-click the launcher for your OS. The first run installs dependencies and builds the app. If executable permissions were lost on macOS, run `bash web/Start.command` from the repository root.
+
+Try **Load sample pair** to explore the browser dashboard. To work with your own live captures, use the Streamlit edition first, then import a single case directory with **Open case folder**. The browser keeps its own copies. Back up original files before clearing site data.
+
+[Browser setup, limits and privacy](web/README.md)
+
+## WebTrace 2.0 · DarkEntropy edition
 
 The layout draws on the [Linear design guide](https://getdesign.md/linear.app/design-md) from [Awesome Design MD](https://github.com/voltagent/awesome-design-md). The animated background adapts the DarkEntropy network effect. Toggle Network background under Workspace or use system reduced motion. Capture motion is independent. The bars show the 16 largest values per card, scaled independently.
 

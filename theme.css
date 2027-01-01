@@ -40,3 +40,6 @@ h3{font-size:21px!important;padding:4px 0!important}
 .bars{display:flex;align-items:end;gap:3px;height:24px;margin-top:6px}.bars b{width:5%;border-radius:2px}.stApp [data-testid=stSidebar]{background:#0a1622d9}
 #wt-net{mask-image:linear-gradient(90deg,#000 0%,#000 18%,#0005 26%,#0004 60%,#000 87%)}
 [data-testid=stSidebar] [data-testid=stCaptionContainer] p{color:#b3c3d4}
+
+/* Keep Streamlit's sidebar disclosure available while hiding the upper-right controls. */
+[data-testid="stToolbarActions"],[data-testid="stMainMenu"],[data-testid="stAppDeployButton"],.stAppDeployButton,#MainMenu{display:none!important}
