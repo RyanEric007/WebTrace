@@ -1,3 +1,4 @@
+import { api } from "./capture.mjs";
 import { spawn } from "node:child_process";
 import http from "node:http";
 import { readFileSync, existsSync } from "node:fs";
@@ -16,6 +17,8 @@ const types = {
 };
 http
   .createServer((req, res) => {
+    if (req.headers.host === "127.0.0.1:8730" && req.url.startsWith("/api/"))
+      return api(req, res);
     const f = req.url.split("?")[0].slice(1) || "index.html";
     if (
       req.headers.host !== "127.0.0.1:8730" ||

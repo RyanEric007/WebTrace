@@ -307,8 +307,8 @@ async function draw() {
   if (page === 9) return storage();
   if (empty) {
     view.innerHTML = panel(
-      "Start with a capture",
-      "<p>Import a HAR, CSV, Nginx .log, JSON report, saved HTML or image. Select an existing WebTrace 2 case folder to keep its associated files together.</p><p>Use the sample pair to explore a simulated portrait change. Originals stay in this browser. Export a backup before clearing site data.</p>" +
+      "Capture or import a page",
+      "<p>Enter a website above and select Capture page. Repeat to compare visits. Or import a HAR, CSV, Nginx .log, JSON report, saved HTML or image. Select an existing WebTrace 2 case folder to keep its associated files together.</p><p>Use the sample pair to explore a simulated portrait change. Originals stay in this browser. Export a backup before clearing site data.</p>" +
         btn("first", "Choose files"),
     );
     $("first").onclick = $("add").onclick;
@@ -452,6 +452,18 @@ async function draw() {
   }
   if (page === 4) return workbench(gen);
   if (page === 5) {
+    const shot = b.refs.find((r) => r.name === "viewport.png");
+    let preview = "";
+    if (shot) {
+      const f = await original(shot);
+      if (gen !== generation) return;
+      const link = URL.createObjectURL(f);
+      images.push(link);
+      preview =
+        '<details open><summary>Captured viewport</summary><img style="width:100%;margin-top:12px" alt="Capture" src="' +
+        link +
+        '"></details>';
+    }
     view.innerHTML = panel(
       "Observation B · originals",
       "<p>Imported " +
@@ -459,6 +471,7 @@ async function draw() {
         " · " +
         esc(b.id) +
         "</p>" +
+        preview +
         table(b.refs) +
         '<div class="actions">' +
         btn("verify", "Verify SHA-256") +
@@ -735,3 +748,71 @@ if ("serviceWorker" in navigator)
     .catch(() => {
       $("offline").textContent = "Cache unavailable";
     });
+
+async function connection() {
+  try {
+    const r = await fetch("/api/status", { cache: "no-store" });
+    const status = await r.json();
+    $("service").textContent = status.ready
+      ? "● CAPTURE READY"
+      : "○ BROWSER REQUIRED";
+    $("capture").disabled = !status.ready;
+    if (!status.ready)
+      msg(
+        "Install Chrome or Edge and restart the launcher. Offline imports still work.",
+      );
+  } catch {
+    $("service").textContent = "○ OFFLINE ANALYSIS";
+    $("capture").disabled = true;
+  }
+}
+$("capture").onclick = guarded(async () => {
+  const url = $("address").value.trim();
+  if (!url) {
+    $("address").focus();
+    msg("Enter a site such as darkentropy.org.");
+    return;
+  }
+  if (busy) return msg("Let the current import finish.");
+  const controls = [
+    "capture",
+    "space",
+    "new",
+    "add",
+    "v2",
+    "sample",
+    "motion",
+    "address",
+  ];
+  controls.forEach((k) => ($(k).disabled = true));
+  try {
+    msg("Capturing one page in an isolated browser…");
+    const res = await fetch("/api/capture", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-WebTrace": "1" },
+      body: JSON.stringify({ url, reduce: $("motion").selectedIndex === 1 }),
+    });
+    const result = await res.json();
+    if (!res.ok) throw Error(result.error);
+    const files = Object.entries(result).map(
+      ([name, raw]) =>
+        new File([Uint8Array.from(atob(raw), (c) => c.charCodeAt(0))], name),
+    );
+    page = 0;
+    await ingest(files, true);
+    msg(
+      "Capture saved as observation B. Capture again or select an earlier baseline.",
+    );
+  } finally {
+    controls.forEach((k) => ($(k).disabled = false));
+    connection();
+  }
+});
+$("address").onkeydown = (e) => {
+  if (e.key === "Enter") $("capture").click();
+};
+window.addEventListener("online", connection);
+window.addEventListener("focus", () => {
+  if (!$("address").disabled) connection();
+});
+connection();

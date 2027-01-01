@@ -11,12 +11,12 @@
   <body>
     <aside>
       <header>
-        <img src="icon.svg" width="38" alt="" />WebTrace <small>3.0</small>
+        <img src="icon.svg" width="38" alt="" />WebTrace <small>3.1</small>
       </header>
       <label>INVESTIGATION</label
       ><select id="space" aria-label="Investigation"></select
       ><button id="new">＋ New investigation</button>
-      <button id="add" class="primary">↑ &nbsp; Import evidence</button
+      <button id="add">↑ &nbsp; Import evidence</button
       ><input type="file" hidden multiple id="file" />
       <button id="v2">Open case folder</button
       ><input type="file" hidden webkitdirectory id="folder" />
@@ -41,11 +41,29 @@
     <main>
       <div class="line crumb">
         <span>DARKENTROPY &nbsp; / &nbsp; WEBTRACE</span
-        ><span class="mint">● &nbsp; LOCAL WORKSPACE</span>
+        ><span id="service" class="mint">● &nbsp; LOCAL WORKSPACE</span>
       </div>
       <div class="line">
         <h1 id="title">Overview</h1>
         <button id="sample">Load sample pair</button>
+      </div>
+      <div class="capture">
+        <input
+          id="address"
+          aria-label="Website URL"
+          placeholder="Enter a website, e.g. darkentropy.org"
+          autocomplete="off"
+          spellcheck="false"
+        />
+        <select id="motion" aria-label="Capture motion">
+          <option>Effects enabled</option>
+          <option>Reduced motion</option>
+        </select>
+        <button id="capture" class="primary" disabled>Capture page</button>
+      </div>
+      <div class="hint">
+        One public page per capture · Use sites you own or have permission to
+        review.
       </div>
       <div id="msg" role="status"></div>
       <div class="pair">

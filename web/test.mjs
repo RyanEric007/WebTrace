@@ -24,3 +24,36 @@ test("unknown stays unknown", () =>
     compare([normalize({ url: "a" })], [normalize({ url: "a" })])[0].delta,
     null,
   ));
+import { address, publicIP, api } from "./capture.mjs";
+test("domain entry and private destination checks", () => {
+  assert.equal(address("example.org").href, "https://example.org/");
+  for (const s of [
+    "http://127.0.0.1",
+    "http://[::1]",
+    "http://localhost",
+    "https://user@example.org",
+    "https://example.org:9090",
+    "file:///etc",
+  ])
+    assert.throws(() => address(s));
+  assert.equal(publicIP("10.0.0.1"), false);
+  assert.equal(publicIP("169.254.169.254"), false);
+});
+test("foreign origin cannot invoke capture", async () => {
+  let code;
+  await api(
+    {
+      method: "POST",
+      url: "/api/capture",
+      headers: { origin: "https://example.org" },
+    },
+    {
+      writeHead(c) {
+        code = c;
+      },
+      end() {},
+    },
+    () => assert.fail(),
+  );
+  assert.equal(code, 403);
+});

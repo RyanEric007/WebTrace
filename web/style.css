@@ -437,3 +437,30 @@ button[hidden] {
     margin-bottom: 5px;
   }
 }
+.capture {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 184px 150px;
+  gap: 9px;
+  margin-top: 14px;
+}
+.capture input {
+  font-family: ui-monospace, monospace;
+  color: var(--mint);
+}
+.hint {
+  font-size: 12px;
+  color: var(--muted);
+  margin: 7px 0;
+}
+@media (max-width: 780px) {
+  .capture {
+    grid-template-columns: 1fr 1fr;
+  }
+  .capture input {
+    grid-column: 1/-1;
+  }
+  .capture select {
+    font-size: 12px;
+    padding: 8px;
+  }
+}

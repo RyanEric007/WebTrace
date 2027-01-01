@@ -1,19 +1,19 @@
-# WebTrace 3.0
+# WebTrace 3.1
 
-Compare browser observations locally. Import a HAR, CSV, Nginx access log or WebTrace case, compare screenshots, verify original files with SHA-256 and query request data in DuckDB-WASM.
+Capture a public webpage, compare screenshots and requests, verify saved files with SHA-256, and query the evidence locally with DuckDB-WASM. One launcher starts the dashboard and Playwright capture service.
 
-## Choose an edition
+## Quick start
 
-| Edition | Windows | macOS | Use it for |
-| --- | --- | --- | --- |
-| [Browser 3.0](web/) | [web/Start.cmd](web/Start.cmd) | [web/Start.command](web/Start.command) | Local evidence analysis and offline SQL with Node.js 22+ for static hosting |
-| Streamlit 2.0 | [Start.cmd](Start.cmd) | [Start.command](Start.command) | Live Playwright captures and the original dashboard with uv |
+1. Install Node.js 22 or newer and Chrome or Edge. Clone this repository or download and extract the source ZIP.
+2. Open the **web** folder. On Windows, double-click [Start.cmd](web/Start.cmd). On macOS, double-click [Start.command](web/Start.command). If the executable bit was lost, run `bash web/Start.command` from the repository root.
+3. The first launch installs dependencies and builds the app. Keep the terminal open and visit [WebTrace on localhost](http://127.0.0.1:8730/).
+4. When **Capture ready** appears, enter a page you have permission to review and press **Capture page**. Repeat to compare the two visits, or use **Load sample pair** for a synthetic example.
 
-Clone the project before running either launcher. For the browser edition, open the web folder and double-click the launcher for your OS. The first run installs dependencies and builds the app. If executable permissions were lost on macOS, run `bash web/Start.command` from the repository root.
+The browser stores evidence in the current profile. Back up your cases before clearing site data. Live capture requires the local service. Imports and SQL work offline once the app has cached its files.
 
-Try **Load sample pair** to explore the browser dashboard. To work with your own live captures, use the Streamlit edition first, then import a single case directory with **Open case folder**. The browser keeps its own copies. Back up original files before clearing site data.
+[Setup, privacy and capture limits](web/README.md) · [Browser source](web/)
 
-[Browser setup, limits and privacy](web/README.md)
+The launchers at the repository root still start the legacy Streamlit dashboard. To bring an existing case into 3.1, use **Open case folder** and select a single case directory.
 
 ## WebTrace 2.0 · DarkEntropy edition
 

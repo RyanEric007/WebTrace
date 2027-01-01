@@ -1,6 +1,6 @@
-# WebTrace 3.0 · Browser edition
+# WebTrace 3.1 · All-in-one edition
 
-Compare two observations locally with DuckDB-WASM, Apache Arrow, IndexedDB and the origin private file system (OPFS). The Streamlit app in the repository root remains available for capture and compatibility.
+Compare two observations locally with DuckDB-WASM, Apache Arrow, IndexedDB and the origin private file system (OPFS). The same launcher starts the interface and a loopback-only Playwright capture service. No Python required.
 
 ## Start
 
@@ -19,17 +19,13 @@ Open **http://127.0.0.1:8730/** in your regular profile. Keep this exact address
 - Browser storage is local to this profile and origin. Raw originals can include cookies, tokens, private paths or personal data, even when the table omits queries. Use sanitized inputs and a dedicated profile. Browser storage may be cleared. Keep separate backups of each observation. Deleting an investigation is not yet supported. Clearing site data removes all local cases for this origin.
 - Input limit is 48 MiB per primary file and 100,000 structured rows. ZIP export is limited to 96 MiB of originals. Hashing streams in a worker, but structured parsing and ZIP export use memory. Interrupted imports may leave unreferenced content. The storage meter includes cached app files.
 
-## Capture and deployment
+## Capture a website
 
-The static browser app has no capture endpoint, remote monitoring or scheduled jobs. For live capture use the root Start.cmd or run the following from the repository root after installing uv.
+Install Chrome or Edge in its standard location. Start the included launcher and wait for **Capture ready**. Type a domain or public page URL in the address box and press Enter. The first visit fills both selectors. A second visit becomes B and the previous visit becomes A. Inspect the viewport in Evidence, then use Visual diff, Changes or SQL. The backend runs only while the terminal stays open. An offline installation retains analysis and imports.
 
-```sh
-uv sync --locked
-uv run --locked playwright install chromium --only-shell
-uv run --locked python core.py --url https://example.org/
-```
+Only visit pages you administer or have permission to review. Each visit uses an isolated browser. The local relay requests public IPv4 HTTP(S) pages on standard ports, allows GET only, omits credentials and cookies and rejects query strings on the starting address. It does not crawl linked pages. Resource timing includes the relay. Signed-in sites, private hosts, proxy-only networks, compressed responses that ignore identity encoding, and pages requiring interactive challenges may not work. Maximum 250 recorded requests, 8 MiB per response and 32 MiB aggregate. Capture may be partial. Keep the server on localhost. Never expose the capture service on your network.
 
-Only capture pages you have permission to review. The site you visit can log requests. Import the resulting case folder in the browser edition. For self-hosting use a dedicated HTTPS origin and serve only dist, with application/wasm for wasm files. Never serve cases or the repository root.
+For upgrades, stop older launchers, close previous WebTrace tabs and reopen the app. If an older cached interface appears, close all WebTrace windows and reopen once the service worker has updated. Do not clear site data. Browser storage remains tied to the same browser profile and local URL.
 
 ## Development
 

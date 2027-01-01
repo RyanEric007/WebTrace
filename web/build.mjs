@@ -29,6 +29,7 @@ for (const f of [
   "app.webmanifest",
   "icon.svg",
   "serve.mjs",
+
   "Start.cmd",
   "Start.command",
 ])
@@ -59,3 +60,11 @@ await writeFile(
     '";\n' +
     sw,
 );
+
+for (const name of ["playwright-core", "ipaddr.js"]) {
+  await cp("node_modules/" + name, "dist/node_modules/" + name, {
+    recursive: true,
+  });
+}
+await cp("capture.mjs", "dist/capture.mjs");
+await cp("README.md", "dist/README.md");
